@@ -32,7 +32,7 @@ h2.area{font-size:15px;margin:22px 4px 8px;color:#555}h2.area small{color:var(--
 .hide{display:none!important}
 #lmap{height:70vh;border-radius:12px;border:1px solid var(--line);margin:8px 0}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.mbar button{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;padding:5px 10px;opacity:.5}.mbar button.on{opacity:1;background:var(--ink);color:#fff}
-.pin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5)}.pin.big{width:24px;height:24px;border:3px solid #d6336c}
+.mpin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5)}.mpin.big{width:24px;height:24px;border:3px solid #d6336c}
 .leaflet-popup-content{font-size:14px;line-height:1.45}.leaflet-popup-content a{display:inline-block;margin:4px 6px 0 0}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.box h3{margin:0 0 6px;font-size:16px}
 .box ol,.box ul{margin:4px 0;padding-left:20px}.box li{margin:3px 0}.warn{background:#fff6ec;border-color:#f1d2ad}
@@ -1504,7 +1504,7 @@ const CC={food:'#e4572e',sweet:'#e08fb0',go:'#2e86ab',shop:'#8e5bd1'};const CN={
 let LM=null,LG=null;const MF={food:1,sweet:1,go:1,shop:1,must:0};
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
 window.drawPins=function(){if(!LM)return;LG.clearLayers();const pts=[];PINS.forEach(p=>{const t=localStorage.getItem('sh-tag-p'+p.i)||'';if(!MF[p.cat])return;if(MF.must&&t!=='must')return;
- const ic=L.divIcon({className:'',html:'<div class="pin'+(t==='must'?' big':'')+'" style="background:'+CC[p.cat]+'"></div>',iconSize:t==='must'?[24,24]:[16,16]});
+ const ic=L.divIcon({className:'',html:'<div class="mpin'+(t==='must'?' big':'')+'" style="background:'+CC[p.cat]+'"></div>',iconSize:t==='must'?[24,24]:[16,16]});
  const m=L.marker([p.lat,p.lng],{icon:ic}).bindPopup('<b>'+esc(p.kr)+'</b><br>'+esc(p.cn)+'<br><span style="color:#777">'+CN[p.cat]+(t?' · '+TAGT[t]:'')+(p.pr?' · 1인 ¥'+p.pr:'')+'</span><br><a href="'+esc(p.u)+'">📍 고덕에서 열기</a><a href="#" onclick="goCard('+p.i+');return false">카드 보기</a>');LG.addLayer(m);pts.push([p.lat,p.lng])});
  if(HOTEL)LG.addLayer(L.marker([HOTEL.lat,HOTEL.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:26px">🏨</div>',iconSize:[28,28]})}).bindPopup('<b>숙소</b> 래디슨 컬렉션 하이랜드'));
 };
