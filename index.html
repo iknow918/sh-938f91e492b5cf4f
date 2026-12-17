@@ -715,6 +715,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <button data-t="start" class="on">① 순서</button><button data-t="food">🍜 식사 25</button><button data-t="sweet">🍰 디저트·카페 17</button><button data-t="go">📍 갈 곳 18</button><button data-t="shop">🛍️ 쇼핑 19</button><button data-t="map">🗺️ 지도</button><button data-t="guide">🧳 준비·앱</button><button data-t="reels">🎬 릴스</button>
 </nav><main>
 <section class="tab on" id="start">
+<div class="box"><h3>⭐ 내 표시 보내기</h3><p>꼭·시간 나면·유명해서 표시는 <b>이 폰에만</b> 저장돼요. 아래 버튼을 누르고 클로드한테 붙여 넣으면 모두가 보는 링크에 넣어 드려요.</p><div class="btns"><button class="btn" id="tagexp">📋 내 표시 복사</button></div></div>
 <div class="box"><h3>🏨 숙소 (2박) — 페어몬트 피스 호텔 (와이탄)</h3>
 <div class="cn"><span>费尔蒙和平饭店</span><button class="copy" data-t="费尔蒙和平饭店">한자 복사</button></div>
 <div class="cn"><span>上海市黄浦区南京东路20号</span><button class="copy" data-t="上海市黄浦区南京东路20号">주소 복사</button></div>
@@ -1506,6 +1507,7 @@ const TAGT={must:'⭐ 꼭',maybe:'🙂 시간 나면',famous:'📌 유명해서 
 const BASETAGS={"p0": "must", "p10": "maybe", "p11": "maybe", "p12": "famous", "p14": "must", "p15": "maybe", "p16": "must", "p17": "famous", "p18": "famous", "p19": "maybe", "p2": "must", "p20": "must", "p21": "famous", "p22": "famous", "p23": "famous", "p25": "maybe", "p31": "maybe", "p32": "famous", "p34": "must", "p36": "must", "p37": "maybe", "p38": "maybe", "p4": "maybe", "p5": "must", "p6": "maybe", "p7": "must"};
 function tagK(k){const v=localStorage.getItem('sh-tag-'+k);return v===null?(BASETAGS[k]||''):(v==='none'?'':v)}
 function tagOf(card){return tagK(card.dataset.k)}
+document.getElementById('tagexp').addEventListener('click',async()=>{const a=[];document.querySelectorAll('.card[data-k]').forEach(c=>{const t=tagK(c.dataset.k);if(t)a.push(c.dataset.k+'='+t)});const s='상하이표시 '+a.join(',');let ok=false;if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(s);ok=true}catch(e){}}if(!ok)ok=legacy(s);toast(ok?'표시 '+a.length+'개 복사됨 — 클로드한테 붙여 넣기':'복사가 안 됐어요')});
 document.querySelectorAll('.card').forEach(c=>{const set=v=>{c.querySelectorAll('.tags button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));c.classList.toggle('t-must',v==='must')};set(tagOf(c));
  c.querySelectorAll('.tags button').forEach(b=>b.addEventListener('click',()=>{const v=tagOf(c)===b.dataset.v?'':b.dataset.v;localStorage.setItem('sh-tag-'+c.dataset.k,v||'none');set(v);applyF(c.closest('.tab'));if(window.drawPins)drawPins()}))});
 const PB=[['all','전체'],['lo','~¥50'],['mid','¥50~150'],['hi','¥150+'],['na','가격 모름']];
