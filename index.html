@@ -1502,9 +1502,11 @@ function legacy(s){const t=document.createElement('textarea');t.value=s;t.setAtt
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const s=b.dataset.t;let ok=false;if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(s);ok=true}catch(e){}}if(!ok)ok=legacy(s);toast(ok?'복사됨':'복사가 안 됐어요 — 한자를 길게 눌러 복사')}));
 document.querySelectorAll('.chk input').forEach(c=>{const k='sh-'+c.dataset.k;c.checked=localStorage.getItem(k)==='1';c.closest('.card').classList.toggle('done',c.checked);c.addEventListener('change',()=>{localStorage.setItem(k,c.checked?'1':'0');c.closest('.card').classList.toggle('done',c.checked)})});
 const TAGT={must:'⭐ 꼭',maybe:'🙂 시간 나면',famous:'📌 유명해서 저장'};
-function tagOf(card){return localStorage.getItem('sh-tag-'+card.dataset.k)||''}
+const BASETAGS={"p0": "must", "p10": "maybe", "p11": "maybe", "p12": "famous", "p14": "must", "p15": "maybe", "p16": "must", "p17": "famous", "p18": "famous", "p19": "maybe", "p2": "must", "p20": "must", "p21": "famous", "p22": "famous", "p23": "famous", "p25": "maybe", "p31": "maybe", "p32": "famous", "p34": "must", "p36": "must", "p37": "maybe", "p38": "maybe", "p4": "maybe", "p5": "must", "p6": "maybe", "p7": "must"};
+function tagK(k){const v=localStorage.getItem('sh-tag-'+k);return v===null?(BASETAGS[k]||''):(v==='none'?'':v)}
+function tagOf(card){return tagK(card.dataset.k)}
 document.querySelectorAll('.card').forEach(c=>{const set=v=>{c.querySelectorAll('.tags button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));c.classList.toggle('t-must',v==='must')};set(tagOf(c));
- c.querySelectorAll('.tags button').forEach(b=>b.addEventListener('click',()=>{const v=tagOf(c)===b.dataset.v?'':b.dataset.v;v?localStorage.setItem('sh-tag-'+c.dataset.k,v):localStorage.removeItem('sh-tag-'+c.dataset.k);set(v);applyF(c.closest('.tab'));if(window.drawPins)drawPins()}))});
+ c.querySelectorAll('.tags button').forEach(b=>b.addEventListener('click',()=>{const v=tagOf(c)===b.dataset.v?'':b.dataset.v;localStorage.setItem('sh-tag-'+c.dataset.k,v||'none');set(v);applyF(c.closest('.tab'));if(window.drawPins)drawPins()}))});
 const PB=[['all','전체'],['lo','~¥50'],['mid','¥50~150'],['hi','¥150+'],['na','가격 모름']];
 function priceBand(c){const p=+c.dataset.price;if(!p)return'na';return p<50?'lo':p<150?'mid':'hi'}
 const F={};
@@ -1525,14 +1527,14 @@ function shortName(k){return k.split(' (')[0]}
 function dist(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function fmtD(km){return km<1?Math.round(km*1000/50)*50+'m':km.toFixed(1)+'km'}
 function hotelTxt(p){if(!HOTEL)return'';const d=dist(HOTEL.lat,HOTEL.lng,p.lat,p.lng);return' · 🏨에서 '+fmtD(d)+(d<1.6?' (걸어서 '+Math.round(d*13)+'분)':'')}
-function visPins(){return PINS.filter(p=>{const t=localStorage.getItem('sh-tag-p'+p.i)||'';return MF[p.cat]&&!(MF.must&&t!=='must')})}
-window.drawPins=function(){if(!LM)return;LG.clearLayers();for(const k in MK)delete MK[k];visPins().forEach(p=>{const t=localStorage.getItem('sh-tag-p'+p.i)||'';
+function visPins(){return PINS.filter(p=>{const t=tagK('p'+p.i);return MF[p.cat]&&!(MF.must&&t!=='must')})}
+window.drawPins=function(){if(!LM)return;LG.clearLayers();for(const k in MK)delete MK[k];visPins().forEach(p=>{const t=tagK('p'+p.i);
  const ic=L.divIcon({className:'',html:'<div class="mp'+(t==='must'?' big':'')+'" style="border-color:'+CC[p.cat]+'"><span>'+EMO[p.cat]+'</span><b class="nm">'+esc(shortName(p.kr))+'</b></div>',iconSize:[0,0],iconAnchor:[14,14]});
  const m=L.marker([p.lat,p.lng],{icon:ic}).bindPopup('<b>'+esc(p.kr)+'</b><br>'+esc(p.cn)+'<br><span style="color:#777">'+CN[p.cat]+(t?' · '+TAGT[t]:'')+(p.pr?' · 1인 ¥'+p.pr:'')+hotelTxt(p)+'</span><br><a href="'+esc(p.u)+'">📍 고덕에서 열기</a><a href="#" onclick="goCard('+p.i+');return false">카드 보기</a>');LG.addLayer(m);MK[p.i]=m});
  if(HOTEL)LG.addLayer(L.marker([HOTEL.lat,HOTEL.lng],{icon:L.divIcon({className:'',html:'<div class="hotel">🏨<b>숙소</b></div>',iconSize:[0,0],iconAnchor:[14,14]}),zIndexOffset:1000}).bindPopup('<b>숙소</b> 래디슨 컬렉션 하이랜드<br>南京东路505号'));
  listPins()};
 function listPins(){const el=document.getElementById('mlist');if(!LM||!el)return;const b=LM.getBounds(),c=LM.getCenter();const v=visPins().filter(p=>b.contains([p.lat,p.lng])).map(p=>[dist(c.lat,c.lng,p.lat,p.lng),p]).sort((x,y)=>x[0]-y[0]);
- el.innerHTML='<div class="mlh">지금 지도에 보이는 곳 '+v.length+'</div>'+v.slice(0,40).map(([d,p])=>{const t=localStorage.getItem('sh-tag-p'+p.i)||'';return '<div class="mli" data-i="'+p.i+'"><span>'+EMO[p.cat]+'</span><b>'+esc(shortName(p.kr))+'</b>'+(t?' <small>'+TAGT[t]+'</small>':'')+(p.pr?' <small>¥'+p.pr+'</small>':'')+(HOTEL?' <small class="d">🏨 '+fmtD(dist(HOTEL.lat,HOTEL.lng,p.lat,p.lng))+'</small>':'')+'</div>'}).join('')}
+ el.innerHTML='<div class="mlh">지금 지도에 보이는 곳 '+v.length+'</div>'+v.slice(0,40).map(([d,p])=>{const t=tagK('p'+p.i);return '<div class="mli" data-i="'+p.i+'"><span>'+EMO[p.cat]+'</span><b>'+esc(shortName(p.kr))+'</b>'+(t?' <small>'+TAGT[t]+'</small>':'')+(p.pr?' <small>¥'+p.pr+'</small>':'')+(HOTEL?' <small class="d">🏨 '+fmtD(dist(HOTEL.lat,HOTEL.lng,p.lat,p.lng))+'</small>':'')+'</div>'}).join('')}
 function zoomClass(){const z=LM.getZoom();document.getElementById('lmap').classList.toggle('zfar',z<14)}
 // 폰 GPS(WGS-84) → 고덕 좌표(GCJ-02)
 function gcj(lat,lng){const a=6378245,ee=0.00669342162296594323,PI=Math.PI;function tl(x,y){let r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*PI)+20*Math.sin(2*x*PI))*2/3;r+=(20*Math.sin(y*PI)+40*Math.sin(y/3*PI))*2/3;r+=(160*Math.sin(y/12*PI)+320*Math.sin(y*PI/30))*2/3;return r}
