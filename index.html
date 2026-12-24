@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><meta name="theme-color" media="(prefers-color-scheme:light)" content="#f3f2ee"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#111315">
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="상하이"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><meta name="theme-color" media="(prefers-color-scheme:light)" content="#f3f2ee"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#111315">
 <title>상하이 여행</title><style>/* required styles */
 
 .leaflet-pane,
@@ -791,6 +791,7 @@ let day=dayNow(),dayT=day;
 const hotelCard=(h,k)=>'<div class="card"><div class="hk">'+esc(k)+'</div><div class="hn">'+esc(h.ko)+'</div><div class="zh hzh">'+esc(h.cn)+'</div><div class="zh had">'+esc(h.ad)+'</div><div class="two"><button class="btn pri" data-big="'+esc(h.cn+'\n'+h.ad)+'" data-k="이 호텔로 가 주세요">기사님께 보여주기</button><a class="btn" href="'+esc(h.u)+'">고덕에서 열기</a></div></div>';
 function drawToday(){const d=D.days[day];let h='<h1>'+esc(d.title)+'</h1><div class="days">'+DK.map(k=>'<button data-day="'+k+'"'+(k===day?' class="on"':'')+'>'+(k==='pre'?'준비<small>출국 전</small>':k+'<small>'+D.days[k].wd+'</small>')+'</button>').join('')+'</div>';
  if(d.wx)h+='<div class="card wx"><b>'+esc(d.wx[0])+'</b><span>'+esc(d.wx[1])+'</span></div>';
+ if(day==='pre')h+=appCard();
  if(d.todo)h+='<div class="card"><ul class="todo">'+d.todo.map(([k,a,b])=>'<li><label><input type="checkbox" data-ck="'+k+'"'+(LS.g(k)==='1'?' checked':'')+'><span><b>'+esc(a)+'</b><small>'+esc(b)+'</small></span></label></li>').join('')+'</ul></div>';
  if(d.warn)h+='<div class="note">'+esc(d.warn)+'</div>';
  if(d.tl)h+='<div class="card"><ol class="tl">'+d.tl.map(([t,a,b])=>'<li><b>'+esc(t)+'</b><span>'+esc(a)+(b?'<small>'+esc(b)+'</small>':'')+'</span></li>').join('')+'</ol></div>';
@@ -849,15 +850,29 @@ const cpB=([z,k])=>'<button class="cp" data-copy="'+esc(z)+'"><span><span class=
 function drawDeliv(){const one=x=>'<details><summary>'+thumb(x.img,x.e)+'<div><h3>'+esc(x.n)+'</h3><p>'+esc(x.cnt)+(x.price?'<br>'+esc(x.price):'')+'</p></div></summary><div class="in">'+x.cps.map(cpB).join('')+(x.how?'<p>'+x.how+'</p>':'')+'<div class="src">'+x.src.map(s=>'<a href="'+esc(s[1])+'">'+esc(s[0])+'</a>').join(' · ')+'</div></div></details>';
  $('#deliv').innerHTML='<h1>메이투안 배달</h1><div class="seg" style="margin:14px 0"><button data-dv="eat"'+(dv==='eat'?' class="on"':'')+'>시킬 것</button><button data-dv="how"'+(dv==='how'?' class="on"':'')+'>주문하는 법</button></div>'+(dv==='eat'?
  '<p class="sub">누르면 가게와 메뉴 이름이 나와요. 복사해서 메이투안에 붙여 넣으세요.</p><h2 class="sec">밥·야식</h2><div class="rows">'+D.deliv.meal.map(one).join('')+'</div><h2 class="sec">디저트·과일</h2><div class="rows">'+D.deliv.sweet.map(one).join('')+'</div>'+D.deliv.tail:'<div class="g">'+D.deliv.how+'</div>')}
+// ── 홈 화면에 앱으로 넣기(공개 링크에서만)
+let ask=null;const UA=navigator.userAgent,isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,canApp=()=>!!$('link[rel=manifest]')&&!isApp();
+const appCard=()=>canApp()?'<div class="menu" style="margin:0 0 12px"><button data-pg="app"><i>📲</i><span>홈 화면에 앱으로 넣기<small>아이콘을 누르면 바로 열려요</small></span></button></div>':'';
+const ol=a=>'<ol style="margin:0">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+function instHtml(){const u=location.origin+location.pathname+'?app',ios=/iPhone|iPad/.test(UA),inapp=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV/i.test(UA),ss=/SamsungBrowser/i.test(UA);
+ if(isApp())return '<div class="card g"><p>✅ 이미 앱으로 열려 있어요.</p></div>';
+ if(inapp)return '<div class="card g"><p><b>여기서는 못 넣어요.</b> 인터넷 앱으로 옮겨서 열어야 해요.</p>'+(/KAKAOTALK/i.test(UA)?'<a class="btn pri" href="kakaotalk://web/openExternal?url='+encodeURIComponent(u)+'">인터넷 앱으로 열기</a>':'<button class="btn pri" style="width:100%" data-copy="'+esc(u)+'">주소 복사</button>')+'</div>';
+ if(ask)return '<div class="card g"><p>아래 버튼을 누르고 「설치」나 「추가」를 누르면 끝이에요.</p><button class="btn pri" style="width:100%" data-inst="1">📲 앱으로 넣기</button></div>';
+ if(ios)return '<div class="card g">'+ol(['사파리에서 <b>공유</b> 버튼을 눌러요. 안 보이면 <b>⋯</b> 안에 있어요.','<b>홈 화면에 추가</b>를 눌러요.','오른쪽 위 <b>추가</b>를 누르면 끝이에요.'])+'</div>';
+ return (ss?'<h2 class="sec">삼성 인터넷</h2>':'<h2 class="sec">크롬</h2>')+'<div class="card g">'+(ss?ol(['오른쪽 아래 <b>☰</b>(또는 <b>⋮</b>)를 눌러요.','<b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요.','<b>추가</b>를 누르면 끝이에요.']):ol(['오른쪽 위 <b>⋮</b>를 눌러요.','<b>홈 화면에 추가</b>나 <b>설치 및 바로가기 만들기</b>를 눌러요.','<b>설치</b>를 누르면 끝이에요.']))+'</div>'}
+const appHtml=()=>'<h1>홈 화면에 앱으로 넣기</h1><div id="inst">'+instHtml()+'</div><p class="sub">홈 화면에 아이콘이 안 보이면 앱 목록에서 「상하이」를 찾아 길게 눌러 홈 화면으로 옮기세요. 한국에서 와이파이로 미리 넣어 두는 게 좋아요.</p>';
+const reInst=()=>{const o=$('#inst');if(o)o.innerHTML=instHtml()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;reInst()});
+addEventListener('appinstalled',()=>{ask=null;const o=$('#inst');if(o)o.innerHTML='<div class="card g"><p>✅ 넣었어요. 홈 화면이나 앱 목록에서 「상하이」를 누르면 열려요.</p></div>'});
 // ── 더보기
-function drawMore(){$('#more').innerHTML='<h1>더보기</h1>'+D.menu.map(([t,its])=>'<h2 class="sec">'+esc(t)+'</h2><div class="menu">'+its.map(([k,e,n,s])=>'<button data-pg="'+k+'"><i>'+e+'</i><span>'+esc(n)+(s?'<small>'+esc(s)+'</small>':'')+'</span></button>').join('')+'</div>').join('')+'<p class="sub" id="off" style="margin:22px 2px 0"></p>';offMsg()}
+function drawMore(){$('#more').innerHTML='<h1>더보기</h1>'+appCard()+D.menu.map(([t,its])=>'<h2 class="sec">'+esc(t)+'</h2><div class="menu">'+its.map(([k,e,n,s])=>'<button data-pg="'+k+'"><i>'+e+'</i><span>'+esc(n)+(s?'<small>'+esc(s)+'</small>':'')+'</span></button>').join('')+'</div>').join('')+'<p class="sub" id="off" style="margin:22px 2px 0"></p>';offMsg()}
 function buyHtml(){const all=D.buy.reduce((n,g)=>n+g.its.length,0),got=D.buy.reduce((n,g)=>n+g.its.filter(x=>LS.g('sh-b'+x.b)==='1').length,0);
  return '<h1>살 것</h1><p class="sub" id="bcnt">'+got+' / '+all+'개 샀어요. 체크는 이 폰에 남아요.</p>'+D.buy.map(g=>'<h2 class="sec">'+esc(g.t)+' <small>'+g.its.length+'개</small></h2>'+(g.note?'<p class="sub" style="margin:0 0 10px">'+esc(g.note)+'</p>':'')+(g.p!=null?'<div class="rows" style="margin-bottom:10px">'+row(P[g.p])+'</div>':'')+'<ul class="rows bl">'+g.its.map(x=>{const ok=LS.g('sh-b'+x.b)==='1';return '<li'+(ok?' class="ok"':'')+'><label><input type="checkbox" data-buy="'+x.b+'"'+(ok?' checked':'')+'>'+thumb(x.img,'🎁')+'<span><b>'+esc(x.n)+'</b><small>'+esc(x.d)+'</small></span></label></li>'}).join('')+'</ul>').join('')}
 const sayHtml=()=>'<h1>중국어로 보여주기</h1><p class="sub">누르면 화면 가득 크게 나와요. 소리로도 들려줄 수 있어요.</p>'+D.say.map(([t,a])=>'<h2 class="sec">'+esc(t)+'</h2>'+a.map(([z,k])=>'<button class="cp" style="background:var(--card)" data-big="'+esc(z)+'" data-k="'+esc(k)+'"><span><small style="font-size:16px;color:var(--ink);font-weight:700">'+esc(k)+'</small><span class="zh" style="color:var(--sub);font-size:17px">'+esc(z)+'</span></span><em>크게</em></button>').join('')).join('');
 function saveHtml(){const one=(key,nm,cn,u)=>{const ok=LS.g('sh-'+key)==='1';return '<div class="sr'+(ok?' ok':'')+'"><input type="checkbox" data-sv="'+key+'"'+(ok?' checked':'')+' aria-label="저장함"><div><b>'+esc(nm)+'</b><small>'+esc(cn)+'</small></div><a href="'+esc(u)+'" data-nm="'+esc(nm)+'">복사+열기</a></div>'};
  let h='<h1>고덕에 저장하기</h1><div class="card g"><ol style="margin:0"><li><b>복사+열기</b>를 누르면 한글 이름이 복사되고 고덕이 열려요.</li><li>고덕에서 <b>☆</b> → 연필 → 맨 앞에 붙여넣기.</li><li>돌아와서 체크.</li></ol></div><h2 class="sec">숙소</h2><div class="rows">'+D.saveh.map((x,i)=>one('hs'+i,x[0],x[1],x[2])).join('')+'</div>';
  [['must','★ 꼭'],['maybe','시간 나면'],['famous','유명해서'],['','표시 안 한 곳']].forEach(([t,n])=>{const v=D.places.filter(p=>tag(p.i)===t);if(v.length)h+='<h2 class="sec">'+n+' <small>'+v.length+'곳</small></h2><div class="rows">'+v.map(p=>one('p'+p.i,p.sv,p.cn,p.u)).join('')+'</div>'});return h}
-function page(k){const m=D.pages[k];const h=k==='buy'?buyHtml():k==='say'?sayHtml():k==='save'?saveHtml():k==='mark'?'<h1>내 표시 보내기</h1><div class="card g"><p>★ 꼭, 시간 나면 표시는 이 폰에만 저장돼요. 복사해서 클로드에게 붙여 넣으면 모두가 보는 링크에 넣어 드려요.</p><button class="btn pri" style="width:100%" data-exp="1">내 표시 복사</button></div>':m?m.map(([t,b],j)=>(j?'<h2 class="sec">'+esc(t)+'</h2>':'<h1>'+esc(t)+'</h1>')+'<div class="card g">'+b+'</div>').join(''):'';
+function page(k){const m=D.pages[k];const h=k==='buy'?buyHtml():k==='say'?sayHtml():k==='app'?appHtml():k==='save'?saveHtml():k==='mark'?'<h1>내 표시 보내기</h1><div class="card g"><p>★ 꼭, 시간 나면 표시는 이 폰에만 저장돼요. 복사해서 클로드에게 붙여 넣으면 모두가 보는 링크에 넣어 드려요.</p><button class="btn pri" style="width:100%" data-exp="1">내 표시 복사</button></div>':m?m.map(([t,b],j)=>(j?'<h2 class="sec">'+esc(t)+'</h2>':'<h1>'+esc(t)+'</h1>')+'<div class="card g">'+b+'</div>').join(''):'';
  if(!h)return;const o=open_('<div class="bd pg" data-page="'+k+'">'+h+'</div>',true);$$('[data-g]',o).forEach(c=>c.checked=LS.g('sh-g'+c.dataset.g)==='1')}
 // ── 지도
 let LM=null,LG=null,ME=null;const MF={food:1,sweet:1,go:1,shop:0,must:0};
@@ -882,6 +897,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('[data-tts]')){if(!window.speechSynthesis){toast('이 폰에선 소리를 못 내요');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.tts.replace(/\n/g,'，'));u.lang='zh-CN';u.rate=.85;speechSynthesis.speak(u);return}
  if(b=q('#bar button')){if(b.dataset.t===tab)scrollTo({top:0});else show(b.dataset.t);return}
  if(b=q('[data-day]')){day=b.dataset.day;if(base.t==='h1'||base.t==='h2')base=day==='pre'||day==='25'?H1:H2;drawToday();return}
+ if(q('[data-inst]')){if(ask){const a=ask;ask=null;a.prompt();a.userChoice.then(x=>{if(x.outcome!=='accepted')reInst()})}return}
  if(b=q('[data-pg]')){page(b.dataset.pg);return}
  if(b=q('[data-tag] button')){const i=b.parentElement.dataset.tag,v=tag(i)===b.dataset.v?'none':b.dataset.v;LS.s('sh-tag-p'+i,v);$$('button',b.parentElement).forEach(x=>x.classList.toggle('on',x.dataset.v===v));refresh();return}
  if(b=q('[data-went]')){const k='sh-went-p'+b.dataset.went,on=LS.g(k)==='1';on?LS.d(k):LS.s(k,'1');toast(on?'되돌렸어요':'다녀온 곳으로 옮겼어요');b.textContent=on?'✓ 다녀옴':'↩ 안 갔어요';refresh();return}
@@ -906,6 +922,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;cons
 let off=0;const imgs=D.imgs||[];
 function offMsg(){const o=$('#off');if(o)o.textContent=!imgs.length?'':off>=imgs.length?'✅ 사진까지 폰에 저장됐어요. 인터넷이 끊겨도 열려요(지도 그림만 빼고).':'폰에 저장하는 중 '+off+'/'+imgs.length}
 if('serviceWorker' in navigator&&(location.hostname.endsWith('github.io')||location.hostname==='127.0.0.1')&&imgs.length){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{const c=await caches.open('sh-img');const L0=[...imgs];const w=async()=>{while(L0.length){const u=L0.shift();try{if(!await c.match(u))await c.add(u);off++}catch(e){}offMsg()}};setTimeout(()=>{w();w();w()},1500)}).catch(()=>{})}
-stack.length=0;history.replaceState(null,'',location.hash||'#today');show(location.hash.slice(1)||'today');
+const wantApp=/[?&]app\b/.test(location.search)&&!isApp();stack.length=0;history.replaceState(null,'',(location.protocol==='file:'?'':location.pathname)+(location.hash||'#today'));show(location.hash.slice(1)||'today');if(wantApp)page('app');
 })();
 </script></body></html>
