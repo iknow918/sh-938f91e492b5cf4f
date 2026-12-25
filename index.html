@@ -748,6 +748,7 @@ details>summary{cursor:pointer;list-style:none;font-weight:700;min-height:44px;d
 .pin.no{border-width:3px;min-width:32px;justify-content:center}.pin i,#mres i{font-style:normal;font-weight:800}.pin i{font-size:15px}#lmap:not(.near) .pin.no b,#lmap:not(.near) .pin.h.mini b{display:none}#mres i{display:inline-block;min-width:22px;color:var(--red)}
 
 .wmc .br{margin-top:6px}.wmc ol b{font-size:inherit}.wmc .sub{margin-top:6px}
+#peek .htl{background:var(--card);border-radius:16px;padding:14px 16px}.htl h3{margin:4px 0;font-size:19px}.htl p{margin:4px 0;font-size:15px;color:var(--sub)}.htl .two{margin-top:10px}#peek:has(.htl)+.mbtn{display:none}
 </style></head><body>
 <main><section class="v" id="today"></section>
 <section class="v" id="places"><div class="tool"><input class="srch" id="q" type="search" placeholder="가게, 메뉴, 동네 찾기" autocomplete="off" aria-label="장소 찾기"><div class="seg" id="pseg"><button data-c="all">전체</button><button data-c="food">식사</button><button data-c="sweet">디저트</button><button data-c="go">갈 곳</button><button data-c="shop">쇼핑</button></div></div><div id="plist"></div></section>
@@ -932,21 +933,24 @@ let MQ='',MV='list';
 const spots=p=>p.br.length?p.br:p.pin?[{n:'',lat:p.pin[0],lng:p.pin[1],u:p.u,cn:p.cn,ap:1}]:[];
 const mhit=()=>{const w=MQ.toLowerCase().split(/\s+/).filter(Boolean);const main=p=>[p.nm,p.what,p.cn,p.menu,p.one,p.area,p.sv,...p.br.map(x=>x.n+' '+x.cn)].join(' ').toLowerCase(),A=D.places.filter(p=>w.every(k=>p.s.includes(k))),B=A.filter(p=>w.every(k=>main(p).includes(k)));return(B.length?B:A).map(p=>{const all=spots(p),nm=[p.nm,p.what,p.cn,p.menu,p.one,p.area].join(' ').toLowerCase(),rest=w.filter(k=>!nm.includes(k)),b=rest.length?all.filter(x=>rest.every(k=>(x.n+' '+x.cn).toLowerCase().includes(k))):all;return[p,(b.length?b:all).map(x=>[way(base,x),x]).sort((a,c)=>a[0]-c[0]),(p.nm+' '+p.cn).toLowerCase().includes(w[0])?0:1]}).sort((a,c)=>a[2]-c[2]||(a[1].length?a[1][0][0]:999)-(c[1].length?c[1][0][0]:999))};
 function peek(p,x){$('#peek').innerHTML='<div class="rows">'+row(p,false,x)+'</div>'}
-function mres(){const o=$('#mres'),h=MQ?mhit():[];$('#mqx').hidden=!MQ;if(!MQ){o.innerHTML='';return h}
+const HT={h1:[H1,'12/25 묵는 곳','체크인 14:00부터 · 26일 12:00 체크아웃','호텔 숙소 숙박 첫날 그랜드 센트럴 그랜드센트럴 grand central hotel'],h2:[H2,'12/26~28 묵는 곳','체크인 26일 15:00 · 28일 12:00 체크아웃','호텔 숙소 숙박 페어몬트 피스 화평반점 fairmont peace hotel']};
+const hhit=()=>{const w=MQ.toLowerCase().split(/\s+/).filter(Boolean);return w.length?Object.keys(HT).filter(k=>{const s=(HT[k][3]+' '+D.hotels[k].ko+' '+D.hotels[k].cn+' '+D.hotels[k].ad).toLowerCase();return w.every(x=>s.includes(x))}):[]};
+function hpeek(k){const [h,when,io]=HT[k],i=D.hotels[k],d=way(base,h);$('#peek').innerHTML='<div class="htl"><div class="hk">🏨 '+when+(base.t===k?'':' · '+dtxt(d))+'</div><h3>'+esc(i.ko)+'</h3><p class="zh">'+esc(i.cn)+'<br>'+esc(i.ad)+'</p><p>'+io+'</p><div class="two"><button class="btn" data-big="'+esc(i.cn+'\n'+i.ad)+'" data-k="이 호텔로 가 주세요">기사님께 보여주기</button><a class="btn pri" href="'+esc(navU(h,i.cn,d))+'">길찾기</a></div></div>'}
+function mres(){const o=$('#mres'),h=MQ?mhit():[],hs=hhit();$('#mqx').hidden=!MQ;if(!MQ){o.innerHTML='';return h}
  const n=h.reduce((a,x)=>a+x[1].length,0);
  const sum=h.length===1?esc(h[0][0].nm)+' 지점 '+n+'개':h.length+'곳 · 지점 '+n+'개';
  if(MV==='bar'&&n){o.innerHTML='<div class="mall"><button data-mall="1">'+sum+' 모두 보기</button><button data-mlist="1">목록</button></div>';return h}
- o.innerHTML=(n?'<div class="mall"><button data-mall="1">🗺️ '+sum+' 지도에서 모두 보기</button></div>':'<p>'+(h.length?h.length+'곳':'저장한 곳 중에는 없어요')+'</p>')+h.map(([p,b])=>b.length?b.map(([d,x],j)=>'<button data-mi="'+p.i+'" data-bi="'+p.br.indexOf(x)+'"><span>'+(h.length===1&&b.length>1?'<i>'+(j+1)+'</i>':EMO[p.cat])+' '+esc(p.nm)+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</span><em>'+dtxt(d)+'</em></button>').join(''):'<a href="'+esc(p.u)+'"><span>'+EMO[p.cat]+' '+esc(p.nm)+'<small>지점 위치를 못 넣었어요</small></span><em>고덕에서 찾기</em></a>').join('')+'<a href="https://uri.amap.com/search?keyword='+encodeURIComponent(MQ)+'&city=310000&callnative=1"><span>「'+esc(MQ)+'」 고덕에서 찾기</span><em>열기</em></a>';
+ o.innerHTML=(n?'<div class="mall"><button data-mall="1">🗺️ '+sum+' 지도에서 모두 보기</button></div>':hs.length&&!h.length?'':'<p>'+(h.length?h.length+'곳':'저장한 곳 중에는 없어요')+'</p>')+hs.map(k=>'<button data-mh="'+k+'"><span>🏨 '+esc(D.hotels[k].ko)+'<small>'+HT[k][1]+'</small></span><em>'+dtxt(way(base,HT[k][0]))+'</em></button>').join('')+h.map(([p,b])=>b.length?b.map(([d,x],j)=>'<button data-mi="'+p.i+'" data-bi="'+p.br.indexOf(x)+'"><span>'+(h.length===1&&b.length>1?'<i>'+(j+1)+'</i>':EMO[p.cat])+' '+esc(p.nm)+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</span><em>'+dtxt(d)+'</em></button>').join(''):'<a href="'+esc(p.u)+'"><span>'+EMO[p.cat]+' '+esc(p.nm)+'<small>지점 위치를 못 넣었어요</small></span><em>고덕에서 찾기</em></a>').join('')+'<a href="https://uri.amap.com/search?keyword='+encodeURIComponent(MQ)+'&city=310000&callnative=1"><span>「'+esc(MQ)+'」 고덕에서 찾기</span><em>열기</em></a>';
  return h}
 function mfit(h){const pt=h.flatMap(x=>x[1].map(y=>[y[1].lat,y[1].lng]));if(!LM||!pt.length)return;const z=LM.options.zoomSnap;LM.options.zoomSnap=.25;LM.fitBounds(pt,{paddingTopLeft:[60,MV==='bar'?190:Math.min(330,innerHeight*.42)],paddingBottomRight:[60,90],maxZoom:16,animate:false});LM.options.zoomSnap=z}
-function msearch(v){MQ=v.trim();MV='list';$('#peek').innerHTML='';const h=mres();pins();if(MQ)mfit(h)}
+function msearch(v){MQ=v.trim();MV='list';$('#peek').innerHTML='';const h=mres();pins();if(MQ)mfit(h.some(x=>x[1].length)?h:[[0,hhit().map(k=>[0,HT[k][0]])]])}
 function mall(){if(!MQ)return;MV='bar';$('#mq').blur();$('#peek').innerHTML='';mfit(mres())}
 const mbar=()=>{MV='bar';mres();$('#mq').blur()};
 function pins(){if(!LM)return;LG.clearLayers();
  const put=(p,x,lab,t,no)=>{const mu=tag(p.i)==='must';const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="pin'+(mu?' must':'')+(lab?' lab':'')+(no?' no':'')+'" style="border-color:'+COL[p.cat]+'">'+(no?'<i>'+no+'</i>':EMO[p.cat])+'<b>'+esc(t||p.nm)+'</b></div>',iconSize:[0,0]}),zIndexOffset:no?1500-no:mu?500:0});m.on('click',()=>{mbar();peek(p,x)});LG.addLayer(m)};
  if(MQ){const h=mhit(),solo=h.length===1;h.forEach(([p,b])=>b.forEach(([d,x],j)=>put(p,x,!solo&&!j,solo&&x.n?x.n.replace(/[(（].*$/,'').trim():'',solo&&b.length>1?j+1:0)))}
  else D.places.filter(p=>MF[p.cat]&&(!MF.must||tag(p.i)==='must')).forEach(p=>{const r=best(p,base);spots(p).map(x=>[way(base,x),x]).sort((a,c)=>a[0]-c[0]).slice(0,3).forEach(([,x])=>put(p,x,tag(p.i)==='must'&&(!r||r.x===x)))});
- [[H1,'첫날 호텔'],[H2,'페어몬트']].forEach(([h,n])=>LG.addLayer(L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:'<div class="pin h'+(MQ?' mini':'')+'">🏨<b>'+n+'</b></div>',iconSize:[0,0]}),zIndexOffset:900})));
+ [['h1',H1,'첫날 호텔'],['h2',H2,'페어몬트']].forEach(([k,h,n])=>LG.addLayer(L.marker([h.lat,h.lng],{icon:L.divIcon({className:'',html:'<div class="pin h'+(MQ&&!hhit().includes(k)?' mini':'')+'">🏨<b>'+n+'</b></div>',iconSize:[0,0]}),zIndexOffset:900}).on('click',()=>{mbar();hpeek(k)})));
  $$('#mchips [data-mc]').forEach(b=>b.classList.toggle('on',!!MF[b.dataset.mc]))}
 function showMe(go){if(!LM||base.t!=='me')return;if(ME)LM.removeLayer(ME);ME=L.marker([base.lat,base.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20]}),zIndexOffset:2000}).addTo(LM);if(go)LM.setView([base.lat,base.lng],16)}
 function initMap(){if(LM){LM.invalidateSize();return}LM=L.map('lmap',{zoomControl:false}).setView([base.lat,base.lng],15);L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'© 高德地图 · 일부 지점 © OpenStreetMap'}).addTo(LM);LG=L.layerGroup().addTo(LM);const z=()=>$('#lmap').classList.toggle('near',LM.getZoom()>=16);LM.on('zoomend',z);LM.on('click',()=>{$('#peek').innerHTML='';mbar()});z();pins();showMe()}
@@ -986,6 +990,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(q('[data-mall]')){mall();return}
  if(q('[data-mlist]')){MV='list';$('#peek').innerHTML='';mres();return}
  if(q('#mqx')){$('#mq').value='';msearch('');$('#mq').focus();return}
+ if(b=q('[data-mh]')){const k=b.dataset.mh,x=HT[k][0];mbar();LM.setView([x.lat,x.lng],16,{animate:false});hpeek(k);return}
  if(b=q('[data-mi]')){const p=P[+b.dataset.mi],x=p.br[+b.dataset.bi]||spots(p)[0];mbar();LM.setView([x.lat,x.lng],17,{animate:false});peek(p,x);return}
  if(b=q('[data-mc]')){if(MQ){MQ='';$('#mq').value='';mres()}MF[b.dataset.mc]=MF[b.dataset.mc]?0:1;$('#peek').innerHTML='';pins();return}
  if(q('#mme')){geo();return}
